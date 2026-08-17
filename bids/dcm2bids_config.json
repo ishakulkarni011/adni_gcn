@@ -1,0 +1,34 @@
+{
+  "dcm2niixOptions": "-b y -ba y -z y -m y -f '%3s_%f_%p_%t'",
+  "descriptions": [
+    {
+      "datatype": "func",
+      "suffix": "bold",
+      "custom_entities": "task-rest",
+      "criteria": { "SeriesDescription": "*fMRI*" },
+      "sidecar_changes": { "TaskName": "rest" }
+    },
+    {
+      "datatype": "func",
+      "suffix": "bold",
+      "custom_entities": "task-rest",
+      "criteria": { "SeriesDescription": "*fcMRI*" },
+      "sidecar_changes": { "TaskName": "rest" }
+    },
+    {
+      "datatype": "anat",
+      "suffix": "T1w",
+      "criteria": { "SeriesDescription": "*MPRAGE*" }
+    },
+    {
+      "datatype": "anat",
+      "suffix": "T1w",
+      "criteria": { "SeriesDescription": "*MP-RAGE*" }
+    },
+    {
+      "datatype": "anat",
+      "suffix": "T1w",
+      "criteria": { "SeriesDescription": "*FSPGR*" }
+    }
+  ]
+}

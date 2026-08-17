@@ -1,0 +1,46 @@
+# --- ADNI data is access-restricted (DUA) — never commit it ---
+*.csv
+*.tsv
+*.nii
+*.nii.gz
+*.npy
+*.pt
+*.xlsx
+*.png
+*.zip
+data/
+# bids/ holds conversion *code*; dcm2bids also writes the BIDS dataset here
+# (README step 2, --bids-out bids), so ignore the data products, not the dir.
+bids/sub-*/
+bids/tmp_dcm2bids/
+bids/dataset_description.json
+derivatives*/
+connectomes*/
+graphs*/
+ADNI*/
+cognitive/
+
+# --- HPC / containers / preprocessing outputs ---
+*.sif
+templateflow/
+work*/
+logs/
+freesurfer_license*
+subjects*.txt
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+
+# --- OS ---
+.DS_Store
+
+# --- keep these config/text files despite the broad excludes above ---
+!requirements.txt
+!.gitignore
+!**/dcm2bids_config.json
+!**/dcm2bids_config_merge.json
