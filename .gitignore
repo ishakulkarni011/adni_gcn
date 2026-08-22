@@ -25,6 +25,8 @@ cognitive/
 templateflow/
 work*/
 logs/
+results*/
+*.log
 freesurfer_license*
 subjects*.txt
 
@@ -36,8 +38,29 @@ __pycache__/
 venv/
 env/
 
+# --- writing: papers, dissertation drafts, LaTeX templates ---
+# Papers/ holds third-party published PDFs. This repo is PUBLIC; redistributing them
+# here would be copyright infringement, and git history makes that hard to undo.
+Papers/
+dissertation/
+report/
+uos-latex-template-master/
+dissertation_template.*
+*.pdf
+*.docx
+# LaTeX build artifacts
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.out
+*.synctex.gz
+*.toc
+
 # --- OS ---
 .DS_Store
+* copy.*
 
 # --- keep these config/text files despite the broad excludes above ---
 !requirements.txt

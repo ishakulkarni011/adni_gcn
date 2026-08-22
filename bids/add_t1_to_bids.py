@@ -102,7 +102,7 @@ def main():
         anat = glob.glob(f"{args.bids_out}/sub-{part}/anat/*T1w.nii.gz")
         func = glob.glob(f"{args.bids_out}/sub-{part}/func/*task-rest*bold.nii.gz")
         if anat and func:
-            print(f"   ok: anat + func present")
+            print("   ok: anat + func present")
             done.append(sid)
         else:
             print(f"   !! missing anat={bool(anat)} func={bool(func)}")

@@ -80,7 +80,7 @@ def main():
     print()
     dist("t1", "T1w matrix")
     print()
-    tr_c = dist("tr", "RepetitionTime (s)")
+    dist("tr", "RepetitionTime (s)")
     print()
 
     # Compare each run against its OWN protocol family (matrix + TR), not the

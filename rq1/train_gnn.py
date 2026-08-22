@@ -1,6 +1,12 @@
+"""RQ1 diagnosis: multimodal GCN classifying each subject as CN / MCI / AD.
+
+Each subject is one 114-region brain graph -- nodes carry grey-matter features from T1,
+edges carry functional connectivity from resting-state fMRI -- late-fused with a small
+MLP over the cognitive scores. Run with --mode all to get the three-way comparison
+(imaging / cognition / fusion) that the write-up reports; the classical imaging-only
+baselines live in train_baselines.py and share this script's cohort and folds.
+"""
 import argparse
-import glob
-import os
 
 import numpy as np
 import torch
@@ -9,11 +15,13 @@ import torch.nn.functional as F
 from torch_geometric.loader import DataLoader
 from torch_geometric.nn import GCNConv, global_mean_pool
 
+from common import CLASSES, SEED, add_cv_args, add_gnn_args, load_graphs
+
 DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
 
 class MultimodalGNN(nn.Module):
-    def __init__(self, node_dim=1, cog_dim=12, hidden=64, n_classes=3, mode="fusion", dropout=0.5):
+    def __init__(self, node_dim=1, cog_dim=12, hidden=64, n_classes=len(CLASSES), mode="fusion", dropout=0.5):
         super().__init__()
         self.mode, self.dropout = mode, dropout
         self.conv1 = GCNConv(node_dim, hidden)
@@ -52,47 +60,59 @@ def normalize(graphs, train_idx):
     return out
 
 
+def train_fold(graphs, y, tr, te, mode, args):
+    """Train on the ``tr`` subjects and predict the ``te`` subjects for one fold.
+
+    Returns ``(true, pred)`` for the held-out fold. Standardization happens inside the
+    fold (see ``normalize``), so no test subject influences the scaling. Shared with
+    train_baselines.py, which scores the imaging-only GNN against the classical models.
+    """
+    g = normalize(graphs, tr)
+    tr_loader = DataLoader([g[i] for i in tr], batch_size=args.batch, shuffle=True)
+    te_loader = DataLoader([g[i] for i in te], batch_size=args.batch)
+
+    model = MultimodalGNN(node_dim=graphs[0].x.shape[1], mode=mode,
+                          hidden=args.hidden, dropout=args.dropout).to(DEVICE)
+    # inverse-frequency class weights (handles CN>>AD imbalance)
+    cnt = np.bincount(y[tr], minlength=len(CLASSES))
+    w = torch.tensor(len(tr) / (len(CLASSES) * np.maximum(cnt, 1)), dtype=torch.float, device=DEVICE)
+    crit = nn.CrossEntropyLoss(weight=w)
+    opt = torch.optim.Adam(model.parameters(), lr=args.lr, weight_decay=5e-4)
+
+    for _ in range(args.epochs):
+        model.train()
+        for batch in tr_loader:
+            batch = batch.to(DEVICE)
+            opt.zero_grad()
+            loss = crit(model(batch), batch.y)
+            loss.backward()
+            opt.step()
+
+    model.eval()
+    fold_true, fold_pred = [], []
+    with torch.no_grad():
+        for batch in te_loader:
+            batch = batch.to(DEVICE)
+            fold_pred += model(batch).argmax(1).cpu().tolist()
+            fold_true += batch.y.cpu().tolist()
+    return fold_true, fold_pred
+
+
 def run_mode(graphs, y, mode, args):
     from sklearn.model_selection import StratifiedShuffleSplit
     from sklearn.metrics import (accuracy_score, balanced_accuracy_score,
                                  f1_score, confusion_matrix)
 
     # k-fold over repeated stratified 60/40 splits; metrics averaged across folds
-    splitter = StratifiedShuffleSplit(n_splits=args.folds, test_size=args.test_size, random_state=0)
+    splitter = StratifiedShuffleSplit(n_splits=args.folds, test_size=args.test_size, random_state=SEED)
     accs, baccs, f1s = [], [], []
-    cm_sum = np.zeros((3, 3), dtype=int)
+    cm_sum = np.zeros((len(CLASSES), len(CLASSES)), dtype=int)
     for tr, te in splitter.split(np.zeros(len(y)), y):
-        g = normalize(graphs, tr)
-        tr_loader = DataLoader([g[i] for i in tr], batch_size=args.batch, shuffle=True)
-        te_loader = DataLoader([g[i] for i in te], batch_size=args.batch)
-
-        model = MultimodalGNN(mode=mode, hidden=args.hidden, dropout=args.dropout).to(DEVICE)
-        # inverse-frequency class weights (handles CN>>AD imbalance)
-        cnt = np.bincount(y[tr], minlength=3)
-        w = torch.tensor(len(tr) / (3 * np.maximum(cnt, 1)), dtype=torch.float, device=DEVICE)
-        crit = nn.CrossEntropyLoss(weight=w)
-        opt = torch.optim.Adam(model.parameters(), lr=args.lr, weight_decay=5e-4)
-
-        for _ in range(args.epochs):
-            model.train()
-            for batch in tr_loader:
-                batch = batch.to(DEVICE)
-                opt.zero_grad()
-                loss = crit(model(batch), batch.y)
-                loss.backward()
-                opt.step()
-
-        model.eval()
-        fold_true, fold_pred = [], []
-        with torch.no_grad():
-            for batch in te_loader:
-                batch = batch.to(DEVICE)
-                fold_pred += model(batch).argmax(1).cpu().tolist()
-                fold_true += batch.y.cpu().tolist()
+        fold_true, fold_pred = train_fold(graphs, y, tr, te, mode, args)
         accs.append(accuracy_score(fold_true, fold_pred))
         baccs.append(balanced_accuracy_score(fold_true, fold_pred))
         f1s.append(f1_score(fold_true, fold_pred, average="macro"))
-        cm_sum += confusion_matrix(fold_true, fold_pred, labels=[0, 1, 2])
+        cm_sum += confusion_matrix(fold_true, fold_pred, labels=list(range(len(CLASSES))))
 
     accs, baccs, f1s = np.array(accs), np.array(baccs), np.array(f1s)
     print(f"\n=== {mode.upper()} ===  ({args.folds} x {100*(1-args.test_size):.0f}/{100*args.test_size:.0f} splits)")
@@ -105,24 +125,17 @@ def run_mode(graphs, y, mode, args):
 
 
 def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--graphs", required=True)
+    ap = argparse.ArgumentParser(description=__doc__,
+                                 formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--graphs", required=True,
+                    help="graph dataset directory from graph/build_dataset.py")
     ap.add_argument("--mode", default="all", choices=["imaging", "cognition", "fusion", "all"])
-    ap.add_argument("--test-size", type=float, default=0.4,
-                    help="test fraction per split (0.4 = 60/40)")
-    ap.add_argument("--folds", type=int, default=5,
-                    help="number of repeated stratified 60/40 splits to average over")
-    ap.add_argument("--epochs", type=int, default=100)
-    ap.add_argument("--batch", type=int, default=32)
-    ap.add_argument("--hidden", type=int, default=64)
-    ap.add_argument("--lr", type=float, default=1e-3)
-    ap.add_argument("--dropout", type=float, default=0.5)
+    add_cv_args(ap)
+    add_gnn_args(ap)
     args = ap.parse_args()
 
-    torch.manual_seed(0); np.random.seed(0)
-    files = sorted(glob.glob(f"{args.graphs}/sub-*.pt"))
-    graphs = [torch.load(f, weights_only=False) for f in files]
-    y = np.array([int(g.y.item()) for g in graphs])
+    torch.manual_seed(SEED); np.random.seed(SEED)
+    graphs, y, _ = load_graphs(args.graphs)
     print(f"{len(graphs)} graphs | CN/MCI/AD = {np.bincount(y).tolist()} | "
           f"split {100*(1-args.test_size):.0f}/{100*args.test_size:.0f} train/test | device={DEVICE}")
 

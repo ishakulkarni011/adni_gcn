@@ -25,7 +25,7 @@ adni_gcn/
 ├── data_prep/     cohort selection, diagnosis labels, cognitive features
 ├── bids/          DICOM → BIDS conversion (+ dcm2bids configs, adni_paths.py)
 ├── graph/         parcellation atlas, connectomes, graph dataset
-├── rq1/           diagnosis GNN (CN/MCI/AD)
+├── rq1/           diagnosis GNN + baselines (CN/MCI/AD) — see rq1/README.md
 ├── rq2/           conversion GNN (MCI → AD, follow-up sweep)
 ├── analysis/      cohort stats, Excel exports, and all result figures (plot_*.py)
 ├── hpc/           SLURM scripts (fMRIPrep, BIDS conversion)
@@ -36,6 +36,15 @@ adni_gcn/
 ```bash
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
+```
+
+## Quickstart
+Stages 1–4 below prepare the data and run once (fMRIPrep is HPC-bound). Once you have
+`connectomes/`, `labels.csv`, and `cognitive_features.csv`, the RQ1 modelling loop is one
+command — see **[rq1/README.md](rq1/README.md)** for the stage-by-stage detail:
+```bash
+./rq1/run_pipeline.sh                     # graph dataset → GNN → imaging-only comparison
+./rq1/run_pipeline.sh gnn baselines       # re-train on an existing graphs/ dir
 ```
 
 ## Pipeline
@@ -61,10 +70,21 @@ python graph/build_connectomes.py    --deriv derivatives --out connectomes --atl
 python graph/build_dataset.py        --conn connectomes --labels labels.csv --cog cognitive_features.csv --require-real ADAS13 --out graphs
 ```
 
-**5. RQ1 — diagnosis GNN** (`rq1/`) — repeated 60/40 stratified splits.
+**5. RQ1 — diagnosis** (`rq1/`) — repeated 60/40 stratified splits. One runner covers the
+graph build and both models; every path is an environment variable:
 ```bash
-python rq1/train_gnn.py --graphs graphs --mode all --test-size 0.4 --folds 5 --epochs 100
+./rq1/run_pipeline.sh                     # graph dataset → GNN → baselines
+./rq1/run_pipeline.sh gnn baselines       # re-train on an existing graphs/ dir
 ```
+Or drive the models directly:
+```bash
+python rq1/train_gnn.py       --graphs graphs --mode all --test-size 0.4 --folds 5 --epochs 100
+python rq1/train_baselines.py --conn connectomes --labels labels.csv \
+       --cog cognitive_features.csv --graphs graphs --model all   # imaging-only comparison:
+                                                    # softmax / ovr / CCA / GNN, one table
+```
+`rq1/common.py` holds the shared loader, seed, and split scheme, so the GNN and the baselines
+score the same cohort on the same folds. Full stage-by-stage detail: **[rq1/README.md](rq1/README.md)**.
 
 **6. RQ2 — conversion GNN** (`rq2/`) — reuses the RQ1 connectomes; sweep the follow-up rule.
 ```bash
@@ -87,15 +107,20 @@ Figures are written to `figures/` (git-ignored). All use a colorblind-safe palet
 
 ## Results (indicative)
 
-**RQ1 — diagnosis** (n = 574: 349 CN / 164 MCI / 61 AD; balanced accuracy over 5×60/40 splits):
+**RQ1 — diagnosis** (n = 574: 349 CN / 164 MCI / 61 AD; balanced accuracy over 5×60/40 splits).
+The GNN across its three input modes:
 
-| Model | Balanced accuracy |
+| GNN mode | Balanced accuracy |
 |---|---|
 | Imaging | 0.53 |
 | Cognition | 0.70 |
 | Fusion | **0.72** |
 
 Per-class recall: fusion detects AD best (88% vs cognition 81%).
+
+To check whether the *graph* earns its keep, `rq1/train_baselines.py --model all` scores the
+imaging-only GNN against classical imaging-only models (softmax / one-vs-rest / CCA) on
+identical folds and prints them in one ranked table.
 
 **RQ2 — MCI→AD conversion** (13 converters; cohort size depends on required follow-up; AUC):
 
@@ -116,4 +141,8 @@ cohort is capped at ~13 converters — so RQ1 (574) carries the main quantitativ
   inverse-frequency class weighting for imbalance.
 - `build_dataset.py --require-real ADAS13` keeps only subjects with a real (non-imputed)
   ADAS, so RQ1 and RQ2 use the same clean cohort.
+- RQ1's models share `rq1/common.py` (cohort filter, seed, folds), so the GNN and every
+  baseline are scored on identical splits — the comparison is like-for-like. The GNN row in
+  `train_baselines.py` calls the same `train_fold()` the main GNN uses, and subject IDs are
+  cross-checked between the connectomes and the graph dataset before anything is scored.
 - All scripts are CLI-driven; run any with `-h` for options.

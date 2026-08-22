@@ -1,7 +1,6 @@
 import argparse
 import os
 
-import numpy as np
 import pandas as pd
 
 DX2Y = {"CN": 0, "MCI": 1, "AD": 2}
