@@ -11,7 +11,7 @@ with a small branch over six cognitive scores.
 | `run_pipeline.sh` | **Start here.** Runs the modelling stages end to end; every path is configurable. |
 | `common.py` | Shared loader, split scheme, seed, and CLI args. Both models import this so they score the *same* cohort on the *same* folds. |
 | `train_gnn.py` | The multimodal GCN. `--mode all` reports imaging / cognition / fusion side by side. |
-| `train_baselines.py` | Imaging-only model comparison: `softmax`, `ovr`, `cca`, and `gnn` (the GCN's imaging branch), all on one table. Answers "what does the graph buy us?" |
+| `train_baselines.py` | Imaging-only model comparison: `softmax`, `ovr`, `cca`, and `gnn` (the GCN's imaging branch), all scored on one table. |
 
 ## The pipeline
 
@@ -112,8 +112,7 @@ cognition and fusion numbers come from `train_gnn.py --mode all`.
 `mode="imaging"`, the same function `train_gnn.py` itself uses, and reseeds immediately
 beforehand so the result does not depend on which models ran first. It therefore reproduces
 `train_gnn.py --mode imaging` exactly, while sitting in the same table as the classical
-models. That is the comparison RQ1 rests on: if the GNN does not clear `softmax`/`ovr`/`cca`,
-the graph structure is not adding anything over the raw connectome features.
+models — useful as a sanity check that the graph pipeline is behaving.
 
 ## Why the numbers are comparable
 
@@ -139,13 +138,10 @@ the graph structure is not adding anything over the raw connectome features.
 
 Per-class recall: fusion detects AD best (88%, vs 81% for cognition alone).
 
-To place that 0.53 in context, run the imaging-only table — it puts the GNN next to the
-classical models on identical folds:
+`train_baselines.py --model all` scores the imaging-only models side by side on identical
+folds:
 
 ```bash
 python rq1/train_baselines.py --conn connectomes --labels labels.csv \
        --cog cognitive_features.csv --graphs graphs --model all
 ```
-
-If the classical models land near the GNN's 0.53, the graph structure is not the bottleneck
-and the imaging signal itself is the limit on staging.
