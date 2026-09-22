@@ -1,0 +1,8 @@
+574 subjects | CN/MCI/AD = [349, 164, 61] | node-dim=1 | cog-dim=6
+
+IMAGING + auxiliary cognition (aux_weight=0.5) — test uses IMAGING ONLY
+  balanced accuracy 0.525 ± 0.040   (baseline imaging = 0.53)
+  summed confusion over folds (rows=true CN/MCI/AD, cols=pred):
+[[512 108  80]
+ [160  67 103]
+ [ 20  23  77]]

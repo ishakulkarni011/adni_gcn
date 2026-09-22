@@ -67,3 +67,7 @@ dissertation_template.*
 !.gitignore
 !**/dcm2bids_config.json
 !**/dcm2bids_config_merge.json
+
+# --- submission: the reported run outputs are part of the archive ---
+!results/
+!results/**

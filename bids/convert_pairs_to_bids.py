@@ -8,6 +8,7 @@ import sys
 from adni_paths import DEFAULT_COHORT, DEFAULT_CONFIG, find_image_dir, participant_label
 
 
+# Run dcm2bids on one subject's T1 + rs-fMRI DICOM folders; True if both landed.
 def convert(sid: str, t1_dir: str, func_dir: str, args) -> bool:
     part = participant_label(sid)
     cmd = [
@@ -16,6 +17,7 @@ def convert(sid: str, t1_dir: str, func_dir: str, args) -> bool:
         "--auto_extract_entities", "--clobber",
     ]
     proc = subprocess.run(cmd, capture_output=True, text=True)
+    # dcm2bids can exit 0 having written nothing usable, so check the outputs.
     anat = glob.glob(f"{args.bids_out}/sub-{part}/anat/*T1w.nii.gz")
     func = glob.glob(f"{args.bids_out}/sub-{part}/func/*task-rest*bold.nii.gz")
     if anat and func:
@@ -38,6 +40,7 @@ def main():
     ap.add_argument("--of", type=int, default=None, help="total number of array tasks")
     args = ap.parse_args()
 
+    # Optionally narrow the cohort to one subject or to one array-task slice.
     rows = list(csv.DictReader(open(args.cohort)))
     if args.subject:
         rows = [r for r in rows if r["Subject ID"] == args.subject]
@@ -53,6 +56,7 @@ def main():
     os.makedirs(args.bids_out, exist_ok=True)
     ok, failed, skipped = [], [], []
 
+    # Subjects whose DICOMs were never downloaded are skipped, not failed.
     for i, r in enumerate(rows, 1):
         sid = r["Subject ID"]
         t1_dir = find_image_dir(args.adni_root, sid, r["T1_Image_ID"])

@@ -10,11 +10,13 @@ import nibabel as nib
 KEEP = ["Thalamus", "Caudate", "Putamen", "Pallidum", "Hippocampus", "Amygdala", "Accumbens"]
 
 
+# Schaefer parcel names embed their Yeo-7 network; pull it out for the labels file.
 def network_of(label):
     m = re.search(r"(Vis|SomMot|DorsAttn|SalVentAttn|Limbic|Cont|Default)", str(label))
     return m.group(1) if m else "Other"
 
 
+# Hemisphere is spelled differently by the two atlases.
 def hemi_of(label):
     if "LH" in label or "Left" in label:
         return "LH"
@@ -47,6 +49,7 @@ def main():
     ho_img = resample_to_img(ho.maps, sch_img, interpolation="nearest", force_resample=True)
     ho_data = np.asarray(ho_img.dataobj).astype(int)
 
+    # Append the kept subcortical structures after the cortical indices.
     next_idx = args.n_rois + 1
     for val, name in enumerate(ho.labels):
         if val == 0 or not any(k in name for k in KEEP):
@@ -59,6 +62,7 @@ def main():
                      "network": "Subcortical", "hemi": hemi_of(name)})
         next_idx += 1
 
+    # The label CSV is what every downstream figure uses to name a region.
     nib.save(nib.Nifti1Image(combined, sch_img.affine, sch_img.header),
              f"{args.out}/combined_atlas.nii.gz")
     df = pd.DataFrame(rows)

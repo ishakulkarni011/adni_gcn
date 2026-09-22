@@ -1,0 +1,5 @@
+RQ1 final cohort (data/rq1_574_subjects.csv) : 574 subjects
+labels.csv rows                              : 676
+manifest.csv rows (adni2bids)                : 0
+connectomes present (connectomes_114/*_fc.npy)       : 645
+(the 655 in run_fmriprep.slurm is the job-array size, NOT a cohort count)

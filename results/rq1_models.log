@@ -1,0 +1,11 @@
+574 subjects | imaging features 6555 (PCA 20) | CN/MCI/AD = [349, 164, 61]
+
+=== SOFTMAX (multinomial) logistic regression — compare to GNN 0.53 / 0.70 / 0.72 ===
+  imaging  : balanced acc 0.553 ± 0.032
+  cognition: balanced acc 0.744 ± 0.022
+  fusion   : balanced acc 0.701 ± 0.047
+
+=== ONE-VS-REST logistic regression (3 binary classifiers) — compare to GNN 0.53 / 0.70 / 0.72 ===
+  imaging  : balanced acc 0.546 ± 0.033
+  cognition: balanced acc 0.718 ± 0.016
+  fusion   : balanced acc 0.687 ± 0.034

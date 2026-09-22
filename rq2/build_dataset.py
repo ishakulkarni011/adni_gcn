@@ -10,6 +10,7 @@ LABEL2Y = {"sMCI": 0, "pMCI": 1}
 COG_COLS = ["ADAS13", "RAVLT_delayed", "FAQ", "age", "education", "apoe4"]   # same as RQ1
 
 
+# Keep only the strongest |correlation| edges, at the requested density.
 def sparsify(fc, density):
     n = fc.shape[0]
     iu = np.triu_indices(n, k=1)
@@ -30,6 +31,7 @@ def main():
     ap.add_argument("--out", required=True)
     args = ap.parse_args()
 
+    # Same graph recipe as RQ1, but labelled sMCI/pMCI instead of CN/MCI/AD.
     os.makedirs(args.out, exist_ok=True)
     lab = pd.read_csv(args.labels)
     lab = lab[lab["label"].isin(LABEL2Y)].copy()
@@ -45,6 +47,7 @@ def main():
         fc = np.nan_to_num(np.load(fcf))
         gm = np.nan_to_num(np.load(ndf))
         ei, ea = sparsify(fc, args.edge_density)
+        # Median-impute any missing cognitive score and record that it was imputed.
         if sid in cog.index:
             raw = cog.loc[sid, COG_COLS]
             miss = raw.isna().astype(float).to_numpy()

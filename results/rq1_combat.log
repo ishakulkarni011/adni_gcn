@@ -1,0 +1,4 @@
+574 subjects | 40 sites | imaging features 6555 | CN/MCI/AD = [349, 164, 61]
+=== imaging (softmax LR + PCA) — effect of ComBat site harmonization ===
+  WITHOUT harmonization: imaging balanced acc 0.553 ± 0.032
+  WITH ComBat harmonization: imaging balanced acc 0.478 ± 0.034

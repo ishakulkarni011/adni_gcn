@@ -1,0 +1,3 @@
+574 subjects | imaging features 6555 -> PCA 20 | CN/MCI/AD = [349, 164, 61]
+  imaging  PCA(20): balanced acc 0.553 ± 0.032
+  fusion   PCA(20): balanced acc 0.701 ± 0.047

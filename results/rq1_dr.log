@@ -1,0 +1,14 @@
+574 subjects | flat imaging 6555 | network features 44 | CN/MCI/AD = [349, 164, 61]
+=== imaging-only diagnosis (compare to GNN imaging 0.53) ===
+  [pca]  (imaging only)
+    softmax : balanced acc 0.553 ± 0.032
+    ovr     : balanced acc 0.546 ± 0.033
+  [cca]  (uses cognition (intermediate))
+    softmax : balanced acc 0.580 ± 0.040
+    ovr     : balanced acc 0.588 ± 0.042
+  [pls]  (uses cognition (intermediate))
+    softmax : balanced acc 0.580 ± 0.040
+    ovr     : balanced acc 0.588 ± 0.042
+  [netsummary]  (imaging only)
+    softmax : balanced acc 0.468 ± 0.024
+    ovr     : balanced acc 0.480 ± 0.026

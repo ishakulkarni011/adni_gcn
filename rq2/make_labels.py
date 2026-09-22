@@ -17,6 +17,7 @@ def main():
     ap.add_argument("--out", default="rq2_mci_conversion/rq2_labels.csv")
     args = ap.parse_args()
 
+    # RQ2 starts from the RQ1 label table, keeping only the MCI subjects.
     L = pd.read_csv(args.labels)
     L["scan"] = pd.to_datetime(L["scan_date"], errors="coerce")
     mci = L[L["diagnosis"] == "MCI"].dropna(subset=["scan"]).copy()
@@ -25,11 +26,13 @@ def main():
         mci = mci[mci["participant_id"].map(adas).notna()].copy()
         print(f"kept {len(mci)} MCI subjects with a real ADAS13 (RQ1 rule)")
 
+    # Index every subject's diagnosis visits by date so follow-up is a lookup.
     dx = pd.read_csv(args.dxsum, low_memory=False)
     dx["EXAMDATE"] = pd.to_datetime(dx["EXAMDATE"], errors="coerce")
     dx = dx.dropna(subset=["EXAMDATE", "DIAGNOSIS"])
     dxby = {s: g.sort_values("EXAMDATE") for s, g in dx.groupby("PTID")}
 
+    # A subject converts (pMCI) if any post-scan visit says Dementia.
     rows, no_followup, short_stable = [], 0, 0
     for _, r in mci.iterrows():
         g = dxby.get(r["subject_id"])
@@ -39,7 +42,7 @@ def main():
         later = g[g["EXAMDATE"] > scan]
         if later.empty:
             no_followup += 1; continue                       # no follow-up -> can't observe
-        fu = (later["EXAMDATE"].max() - scan).days / 30.44
+        fu = (later["EXAMDATE"].max() - scan).days / 30.44   # months of follow-up
         conv = later[later["DIAGNOSIS"] == "Dementia"]
         if not conv.empty:
             label = "pMCI"                                    # converter: kept regardless of fu

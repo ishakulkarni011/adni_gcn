@@ -1,0 +1,163 @@
+===== RQ1 =====
+--- results/rq1_combat.log ---
+574 subjects | 40 sites | imaging features 6555 | CN/MCI/AD = [349, 164, 61]
+=== imaging (softmax LR + PCA) — effect of ComBat site harmonization ===
+  WITHOUT harmonization: imaging balanced acc 0.553 ± 0.032
+  WITH ComBat harmonization: imaging balanced acc 0.478 ± 0.034
+
+--- results/rq1_dr.log ---
+574 subjects | flat imaging 6555 | network features 44 | CN/MCI/AD = [349, 164, 61]
+=== imaging-only diagnosis (compare to GNN imaging 0.53) ===
+  [pca]  (imaging only)
+    softmax : balanced acc 0.553 ± 0.032
+    ovr     : balanced acc 0.546 ± 0.033
+  [cca]  (uses cognition (intermediate))
+    softmax : balanced acc 0.580 ± 0.040
+    ovr     : balanced acc 0.588 ± 0.042
+  [pls]  (uses cognition (intermediate))
+    softmax : balanced acc 0.580 ± 0.040
+    ovr     : balanced acc 0.588 ± 0.042
+  [netsummary]  (imaging only)
+    softmax : balanced acc 0.468 ± 0.024
+    ovr     : balanced acc 0.480 ± 0.026
+
+--- results/rq1_gnn_auxcog.log ---
+IMAGING + auxiliary cognition (aux_weight=0.5) — test uses IMAGING ONLY
+  balanced accuracy 0.525 ± 0.040   (baseline imaging = 0.53)
+  summed confusion over folds (rows=true CN/MCI/AD, cols=pred):
+
+--- results/rq1_gnn_main.log ---
+=== IMAGING ===  (5 x 60/40 splits)
+  accuracy 0.572 ± 0.036 | balanced acc 0.529 ± 0.036 | macro-F1 0.466 ± 0.034
+  summed confusion over folds (rows=true CN/MCI/AD, cols=pred):
+=== COGNITION ===  (5 x 60/40 splits)
+  accuracy 0.751 ± 0.015 | balanced acc 0.700 ± 0.024 | macro-F1 0.666 ± 0.019
+  summed confusion over folds (rows=true CN/MCI/AD, cols=pred):
+=== FUSION ===  (5 x 60/40 splits)
+  accuracy 0.752 ± 0.016 | balanced acc 0.713 ± 0.015 | macro-F1 0.667 ± 0.017
+  summed confusion over folds (rows=true CN/MCI/AD, cols=pred):
+imaging      0.572    0.529     0.466
+cognition    0.751    0.700     0.666
+fusion       0.752    0.713     0.667
+
+--- results/rq1_gnn_metrics.log ---
+=== IMAGING ===  (5 x 60/40 splits)
+  accuracy 0.551 ± 0.033 | balanced acc 0.523 ± 0.042 | macro-F1 0.466 ± 0.024
+  summed confusion over folds (rows=true CN/MCI/AD, cols=pred):
+=== COGNITION ===  (5 x 60/40 splits)
+  accuracy 0.757 ± 0.020 | balanced acc 0.706 ± 0.029 | macro-F1 0.677 ± 0.025
+  summed confusion over folds (rows=true CN/MCI/AD, cols=pred):
+=== FUSION ===  (5 x 60/40 splits)
+  accuracy 0.754 ± 0.021 | balanced acc 0.717 ± 0.021 | macro-F1 0.680 ± 0.029
+  summed confusion over folds (rows=true CN/MCI/AD, cols=pred):
+imaging      0.551    0.523     0.466
+cognition    0.757    0.706     0.677
+fusion       0.754    0.717     0.680
+
+--- results/rq1_gnn_sparse.log ---
+=== IMAGING ===  (5 x 60/40 splits)
+  accuracy 0.577 ± 0.031 | balanced acc 0.539 ± 0.038 | macro-F1 0.474 ± 0.037
+  summed confusion over folds (rows=true CN/MCI/AD, cols=pred):
+=== COGNITION ===  (5 x 60/40 splits)
+  accuracy 0.751 ± 0.015 | balanced acc 0.700 ± 0.024 | macro-F1 0.666 ± 0.019
+  summed confusion over folds (rows=true CN/MCI/AD, cols=pred):
+=== FUSION ===  (5 x 60/40 splits)
+  accuracy 0.755 ± 0.010 | balanced acc 0.715 ± 0.011 | macro-F1 0.671 ± 0.010
+  summed confusion over folds (rows=true CN/MCI/AD, cols=pred):
+imaging      0.577    0.539     0.474
+cognition    0.751    0.700     0.666
+fusion       0.755    0.715     0.671
+
+--- results/rq1_gnn_subcortical.log ---
+=== IMAGING ===  (5 x 60/40 splits)
+  accuracy 0.510 ± 0.037 | balanced acc 0.477 ± 0.013 | macro-F1 0.377 ± 0.012
+  summed confusion over folds (rows=true CN/MCI/AD, cols=pred):
+=== COGNITION ===  (5 x 60/40 splits)
+  accuracy 0.751 ± 0.015 | balanced acc 0.700 ± 0.024 | macro-F1 0.666 ± 0.019
+  summed confusion over folds (rows=true CN/MCI/AD, cols=pred):
+=== FUSION ===  (5 x 60/40 splits)
+  accuracy 0.762 ± 0.008 | balanced acc 0.727 ± 0.016 | macro-F1 0.681 ± 0.007
+  summed confusion over folds (rows=true CN/MCI/AD, cols=pred):
+imaging      0.510    0.477     0.377
+cognition    0.751    0.700     0.666
+fusion       0.762    0.727     0.681
+
+--- results/rq1_models.log ---
+574 subjects | imaging features 6555 (PCA 20) | CN/MCI/AD = [349, 164, 61]
+=== SOFTMAX (multinomial) logistic regression — compare to GNN 0.53 / 0.70 / 0.72 ===
+  imaging  : balanced acc 0.553 ± 0.032
+  cognition: balanced acc 0.744 ± 0.022
+  fusion   : balanced acc 0.701 ± 0.047
+=== ONE-VS-REST logistic regression (3 binary classifiers) — compare to GNN 0.53 / 0.70 / 0.72 ===
+  imaging  : balanced acc 0.546 ± 0.033
+  cognition: balanced acc 0.718 ± 0.016
+  fusion   : balanced acc 0.687 ± 0.034
+
+--- results/rq1_pca.log ---
+574 subjects | imaging features 6555 -> PCA 20 | CN/MCI/AD = [349, 164, 61]
+  imaging  PCA(20): balanced acc 0.553 ± 0.032
+  fusion   PCA(20): balanced acc 0.701 ± 0.047
+
+--- results/rq1_pca_auxcog.log ---
+574 subjects | imaging features 6555 -> PCA 20 | CN/MCI/AD = [349, 164, 61]
+=== PCA-reduced imaging, cognition as auxiliary target (imaging-only at test) ===
+  plain PCA imaging: imaging balanced acc 0.504 ± 0.052   [test = imaging only]
+  PCA imaging + aux cognition (aux=0.5): imaging balanced acc 0.532 ± 0.041   [test = imaging only]
+  PCA imaging + aux cognition (aux=1.0): imaging balanced acc 0.531 ± 0.027   [test = imaging only]
+
+===== RQ2 =====
+--- results/rq2_gnn_12mo.log ---
+64 subjects | stable/converter = [52, 12] | 5 x 60/40 splits | device=cuda
+  AUC 0.457 | balanced acc 0.495 | sensitivity 0.000 | specificity 0.990
+  AUC 0.696 | balanced acc 0.589 | sensitivity 0.320 | specificity 0.857
+  AUC 0.712 | balanced acc 0.579 | sensitivity 0.320 | specificity 0.838
+model          AUC  bal-acc   sens   spec
+
+--- results/rq2_gnn_24mo.log ---
+36 subjects | stable/converter = [24, 12] | 5 x 60/40 splits | device=cuda
+** small n — AUC/accuracy are indicative only; needs the earlier-scan cohort for a real result **
+  AUC 0.504 | balanced acc 0.510 | sensitivity 0.320 | specificity 0.700
+  AUC 0.834 | balanced acc 0.770 | sensitivity 0.640 | specificity 0.900
+  AUC 0.808 | balanced acc 0.760 | sensitivity 0.600 | specificity 0.920
+model          AUC  bal-acc   sens   spec
+
+--- results/rq2_gnn_36mo.log ---
+25 subjects | stable/converter = [13, 12] | 5 x 60/40 splits | device=cuda
+** small n — AUC/accuracy are indicative only; needs the earlier-scan cohort for a real result **
+  AUC 0.490 | balanced acc 0.500 | sensitivity 0.000 | specificity 1.000
+  AUC 0.890 | balanced acc 0.740 | sensitivity 0.920 | specificity 0.560
+  AUC 0.914 | balanced acc 0.820 | sensitivity 0.680 | specificity 0.960
+model          AUC  bal-acc   sens   spec
+
+--- results/rq2_gnn_48mo.log ---
+18 subjects | stable/converter = [6, 12] | 5 x 60/40 splits | device=cuda
+** small n — AUC/accuracy are indicative only; needs the earlier-scan cohort for a real result **
+  AUC 0.469 | balanced acc 0.500 | sensitivity 0.200 | specificity 0.800
+  AUC 0.672 | balanced acc 0.527 | sensitivity 0.720 | specificity 0.333
+  AUC 0.707 | balanced acc 0.607 | sensitivity 0.680 | specificity 0.533
+model          AUC  bal-acc   sens   spec
+
+--- results/rq2_lr_12mo.log ---
+64 subjects (stable/convert = [52, 12]) | binary LR imaging-only: pooled AUC 0.535 | balanced acc 0.514
+
+--- results/rq2_lr_24mo.log ---
+36 subjects (stable/convert = [24, 12]) | binary LR imaging-only: pooled AUC 0.474 | balanced acc 0.480
+
+--- results/rq2_lr_36mo.log ---
+25 subjects (stable/convert = [13, 12]) | binary LR imaging-only: pooled AUC 0.490 | balanced acc 0.460
+
+--- results/rq2_lr_48mo.log ---
+18 subjects (stable/convert = [6, 12]) | binary LR imaging-only: pooled AUC 0.587 | balanced acc 0.500
+
+--- results/rq2_cca_12mo.log ---
+64 subjects (stable/convert = [52, 12]) | CCA cognition-guided imaging-only: pooled AUC 0.377 | balanced acc 0.469
+
+--- results/rq2_cca_24mo.log ---
+36 subjects (stable/convert = [24, 12]) | CCA cognition-guided imaging-only: pooled AUC 0.505 | balanced acc 0.500
+
+--- results/rq2_cca_36mo.log ---
+25 subjects (stable/convert = [13, 12]) | CCA cognition-guided imaging-only: pooled AUC 0.440 | balanced acc 0.380
+
+--- results/rq2_cca_48mo.log ---
+18 subjects (stable/convert = [6, 12]) | CCA cognition-guided imaging-only: pooled AUC 0.595 | balanced acc 0.493
+

@@ -1,0 +1,29 @@
+36 subjects | stable/converter = [24, 12] | 5 x 60/40 splits | device=cuda
+** small n — AUC/accuracy are indicative only; needs the earlier-scan cohort for a real result **
+/scratch/igk1g25/research/venv/lib/python3.14/site-packages/torch_geometric/utils/_scatter.py:91: UserWarning: The usage of `scatter(reduce='max')` can be accelerated via the 'torch-scatter' package, but it was not found
+  warnings.warn(
+
+=== IMAGING ===
+  AUC 0.504 | balanced acc 0.510 | sensitivity 0.320 | specificity 0.700
+  confusion (rows=true sMCI/pMCI, cols=pred):
+[[35 15]
+ [17  8]]
+
+=== COGNITION ===
+  AUC 0.834 | balanced acc 0.770 | sensitivity 0.640 | specificity 0.900
+  confusion (rows=true sMCI/pMCI, cols=pred):
+[[45  5]
+ [ 9 16]]
+/scratch/igk1g25/research/venv/lib/python3.14/site-packages/torch_geometric/utils/_scatter.py:91: UserWarning: The usage of `scatter(reduce='max')` can be accelerated via the 'torch-scatter' package, but it was not found
+  warnings.warn(
+
+=== FUSION ===
+  AUC 0.808 | balanced acc 0.760 | sensitivity 0.600 | specificity 0.920
+  confusion (rows=true sMCI/pMCI, cols=pred):
+[[46  4]
+ [10 15]]
+
+model          AUC  bal-acc   sens   spec
+imaging      0.504    0.510  0.320  0.700
+cognition    0.834    0.770  0.640  0.900
+fusion       0.808    0.760  0.600  0.920

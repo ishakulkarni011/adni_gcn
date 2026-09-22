@@ -1,0 +1,7 @@
+Screening counts from data_prep/pair_cohort.py (inputs to Figure 3.1).
+series rows in export                    : 127351
+unique subjects in export                : 3132
+subjects with >=1 qualifying T1          : 2812
+subjects with >=1 qualifying rs-fMRI     : 682
+subjects with both modalities            : 677
+subjects paired (same-session, baseline) : 676

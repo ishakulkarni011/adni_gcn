@@ -85,8 +85,10 @@ adni_gcn/
 ├── graph/         parcellation atlas, connectomes, graph dataset
 ├── rq1/           diagnosis: GNN + imaging-only baselines  ← see rq1/README.md
 ├── rq2/           conversion: GNN + follow-up sweep
-├── analysis/      cohort stats, Excel exports, result figures
+├── analysis/      the figure generators used in the dissertation
 ├── hpc/           SLURM scripts (BIDS conversion, fMRIPrep)
+├── results/       logs and provenance for every reported run
+├── figures/       the ten figures the dissertation includes
 └── requirements.txt
 ```
 
@@ -98,11 +100,8 @@ adni_gcn/
 | Script | Purpose | Key arguments |
 |---|---|---|
 | `pair_cohort.py` | Classifies each series as T1/fMRI by description regex, picks one series per session (deprioritising `repeat`/`rescan`), joins T1↔fMRI **on the same study date**, keeps the earliest session per subject. Writes `cohort_pairs.csv` + a download ID list. | paths are module constants |
-| `select_cohort.py` | Filters an export down to resting-state BOLD series by description match. | `--in --out --visit` |
-| `match_t1.py` | Matches T1 series to fMRI series for subjects handled separately. | `--fmri --t1` |
 | `make_labels.py` | Maps DXSUM `DIAGNOSIS` → CN/MCI/AD, assigning the visit **nearest in absolute time** to the scan. Records the gap; flags (does not exclude) gaps beyond the tolerance. | `--cohort --dxsum --out --max-gap-days` |
 | `make_cognitive.py` | Extracts ADAS13, RAVLT-delayed, FAQ, MMSE, CDR-SB, LM-delayed at the nearest visit, plus age, education and APOE4 count. | `--cohort --cog-dir --out` |
-| `make_manifest.py` | Inventories fMRIPrep derivatives per subject. | `--cohort --deriv-root --space --out` |
 
 ### `bids/` — DICOM → BIDS
 
@@ -121,7 +120,6 @@ adni_gcn/
 | `build_combined_atlas.py` | Builds the 114-region atlas: Schaefer-2018 100 cortical parcels (7 Yeo networks, 2 mm) + 14 Harvard-Oxford subcortical structures (thalamus, caudate, putamen, pallidum, hippocampus, amygdala, accumbens × 2 hemispheres), resampled onto the Schaefer grid. Emits a label table with network assignment. | `--n-rois --out` |
 | `build_connectomes.py` | Per subject: extracts regional BOLD time series (confound-cleaned), computes the Pearson correlation matrix, and the mean grey-matter probability per region. Writes `sub-*_fc.npy` and `sub-*_nodes.npy`. | `--deriv --out --n-rois --atlas` |
 | `build_dataset.py` | Turns connectomes + labels + cognition into PyTorch-Geometric graphs. Sparsifies edges to a target density, applies the `--require-real` cohort filter, median-imputes remaining cognitive gaps and records a missingness vector. | `--conn --labels --cog --edge-density --require-real --out` |
-| `build_graph.py`, `make_connectivity.py`, `make_node_features.py` | Single-subject equivalents, useful for inspection and debugging. | `--subject …` |
 | `visualize_graph.py` | Renders one subject's thresholded graph. | `--conn --subject --edge-threshold --out` |
 
 ### `rq1/` — diagnosis · see **[rq1/README.md](rq1/README.md)**
@@ -142,18 +140,20 @@ adni_gcn/
 | `train.py` | GATv2-based conversion GNN; pools predictions across folds before computing AUC. | `--graphs --mode --test-size --folds --epochs --save-preds …` |
 | `make_baseline.py` | Cognition-only reference model. | `--labels --cog --graphs --out` |
 
-### `analysis/` — statistics, exports, figures
+### `analysis/` — the dissertation figures
+
+Each script writes one or more of the ten figures the dissertation includes; every
+number in them is parsed from `results/`, never hard-coded.
 
 | Script | Produces |
 |---|---|
-| `cohort_analysis.py` | Network-level connectivity summaries by diagnostic group |
-| `node_atrophy.py` | Per-region grey-matter differences, AD vs CN |
-| `plot_results.py` | RQ1 bars and the RQ2 line plot |
-| `plot_rq1_confusion.py` | Row-normalised confusion heatmaps (recall) |
-| `plot_rq1_paradox.py` | Feature-count vs accuracy |
-| `plot_rq1_explainer.py` | Pipeline/architecture schematic |
-| `plot_boundary.py`, `plot_boundary_panels.py` | RQ2 distance-to-boundary margins (needs `--save-preds`) |
-| `export_*_excel.py`, `make_baseline_excel.py` | Spreadsheet exports of the cohort and features |
+| `plot_cohort_flow.py` | Fig. 3.1 — CONSORT-style cohort flow (reads `results/{SCREENING,COHORT}_COUNTS.txt`) |
+| `plot_fmriprep_stages.py` | Fig. 3.2 — fMRIPrep stage filmstrip (needs a BIDS subject + derivatives) |
+| `plot_graph_construction.py` | Fig. 4.1 — how one subject's graph is built |
+| `plot_model_figures.py` | Figs. 4.2 and 4.4 — the two GNN architectures, and the linear baselines |
+| `plot_rq1_boxes.py` | Figs. 5.1 and 5.4 — modality and model comparisons (reads `results/rq1_splits.csv`) |
+| `plot_rq1_perclass.py` | Fig. 5.2 — per-class recall by modality (reads `results/rq1_gnn_main.log`) |
+| `plot_rq2_results.py` | Figs. 6.1 and 6.2 — conversion cohort sizes and the AUC forest (reads `results/rq2_*.log`) |
 
 ### `hpc/` — cluster jobs
 
@@ -313,19 +313,21 @@ AUC is dominated by which converters happened to land where.
 ## Analysis & figures
 
 ```bash
-python analysis/plot_results.py                       # RQ1 bars + RQ2 line
-python analysis/plot_rq1_confusion.py                 # RQ1 confusion heatmaps
-python analysis/plot_rq1_paradox.py                   # features-vs-accuracy
-python analysis/plot_boundary_panels.py --dir preds   # RQ2 margins (needs --save-preds)
-python analysis/node_atrophy.py --conn connectomes --labels labels.csv --out atrophy.csv
+python analysis/plot_cohort_flow.py        # fig 3.1
+python analysis/plot_graph_construction.py # fig 4.1
+python analysis/plot_model_figures.py      # figs 4.2, 4.4
+python analysis/plot_rq1_boxes.py --csv results/rq1_splits.csv --outdir figures
+python analysis/plot_rq1_perclass.py       # fig 5.2
+python analysis/plot_rq2_results.py        # figs 6.1, 6.2
 ```
 
-Figures are written to `figures/` (git-ignored) using a colourblind-safe palette.
+Figures are written to `figures/` using a colourblind-safe palette. Figure 3.2 needs a
+converted BIDS subject and its fMRIPrep derivatives, so it is regenerated separately:
 
-> ⚠️ **Known issue.** `plot_rq1_confusion.py` and `plot_rq1_paradox.py` currently carry
-> their numbers as hard-coded literals rather than reading them from a training run. If
-> you re-train, these figures will silently keep the old values. Re-check them against
-> fresh output before using them anywhere that matters.
+```bash
+python analysis/plot_fmriprep_stages.py --t1 <T1w.nii.gz> --bold <bold.nii.gz> \
+       --out figures/fig3_2_fmriprep_stages.pdf
+```
 
 ---
 

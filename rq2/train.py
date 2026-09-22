@@ -11,6 +11,7 @@ from torch_geometric.nn import GATv2Conv, global_mean_pool, global_max_pool
 DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
 
+# GATv2 graph branch + cognitive MLP; `mode` picks which branches are used.
 class ConvGNN(nn.Module):
     def __init__(self, node_dim, cog_dim=12, hidden=64, heads=4, mode="fusion", dropout=0.5):
         super().__init__()
@@ -19,12 +20,13 @@ class ConvGNN(nn.Module):
         self.conv2 = GATv2Conv(hidden * heads, hidden, heads=1, dropout=dropout)
         self.cog_mlp = nn.Sequential(nn.Linear(cog_dim, 32), nn.ReLU(),
                                      nn.Dropout(dropout), nn.Linear(32, hidden))
+        # Imaging contributes 2x hidden because mean and max pooling are concatenated.
         in_dim = {"imaging": 2 * hidden, "cognition": hidden, "fusion": 3 * hidden}[mode]
         self.cls = nn.Sequential(nn.Linear(in_dim, hidden), nn.ReLU(),
                                  nn.Dropout(dropout), nn.Linear(hidden, 2))
 
     def forward(self, d):
-        parts = []
+        parts = []   # one embedding per active branch, concatenated before the classifier
         if self.mode in ("imaging", "fusion"):
             h = F.elu(self.conv1(d.x, d.edge_index))
             h = F.elu(self.conv2(h, d.edge_index))
@@ -36,6 +38,7 @@ class ConvGNN(nn.Module):
         return self.cls(z)
 
 
+# Standardise node features and cognition using TRAIN-fold statistics only.
 def normalize(graphs, tr):
     xs = torch.cat([graphs[i].x for i in tr], 0); xm, xsd = xs.mean(0), xs.std(0) + 1e-6
     cs = torch.cat([graphs[i].cog for i in tr], 0); cm, csd = cs.mean(0), cs.std(0) + 1e-6
@@ -59,6 +62,7 @@ def run_mode(graphs, y, mode, args):
         trl = DataLoader([g[i] for i in tr], batch_size=args.batch, shuffle=True)
         tel = DataLoader([g[i] for i in te], batch_size=args.batch)
         model = ConvGNN(node_dim, hidden=args.hidden, mode=mode, dropout=args.dropout).to(DEVICE)
+        # Inverse-frequency class weights: converters are the minority class.
         cnt = np.bincount(y[tr], minlength=2)
         w = torch.tensor(len(tr) / (2 * np.maximum(cnt, 1)), dtype=torch.float, device=DEVICE)
         crit = nn.CrossEntropyLoss(weight=w)
@@ -67,6 +71,7 @@ def run_mode(graphs, y, mode, args):
             model.train()
             for b in trl:
                 b = b.to(DEVICE); opt.zero_grad(); crit(model(b), b.y).backward(); opt.step()
+        # Collect held-out probabilities; they are pooled across splits below.
         model.eval()
         with torch.no_grad():
             for b in tel:
@@ -78,6 +83,7 @@ def run_mode(graphs, y, mode, args):
                 prob_all += probs; pred_all += preds; true_all += trues
                 rec += list(zip(subs, trues, probs))
 
+    # Average each subject's held-out probability over the splits they appear in.
     if args.save_preds:
         import pandas as pd
         dfp = (pd.DataFrame(rec, columns=["subject", "true", "prob"])
@@ -88,6 +94,7 @@ def run_mode(graphs, y, mode, args):
         dfp.to_csv(path, index=False)
         print(f"  saved per-subject scores -> {path}")
 
+    # Sensitivity/specificity read off the pooled 2x2, with AUC over the probabilities.
     cm = confusion_matrix(true_all, pred_all)
     tn, fp, fn, tp = cm.ravel() if cm.size == 4 else (0, 0, 0, 0)
     sens = tp / (tp + fn) if (tp + fn) else 0
@@ -120,7 +127,7 @@ def main():
     ap.add_argument("--dropout", type=float, default=0.5)
     args = ap.parse_args()
 
-    torch.manual_seed(0); np.random.seed(0)
+    torch.manual_seed(0); np.random.seed(0)   # fixed seed: same folds every run
     graphs = [torch.load(f, weights_only=False) for f in sorted(glob.glob(f"{args.graphs}/sub-*.pt"))]
     y = np.array([int(g.y.item()) for g in graphs])
     print(f"{len(graphs)} subjects | stable/converter = {np.bincount(y).tolist()} | "

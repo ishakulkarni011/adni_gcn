@@ -1,9 +1,11 @@
 import argparse
 import pandas as pd
 
+# ADNI spells the dementia class "Dementia"; the rest of the pipeline says AD.
 DX_MAP = {"CN": "CN", "MCI": "MCI", "Dementia": "AD"}
 
 
+# ADNI subject ID -> BIDS participant label.
 def participant_label(sid: str) -> str:
     return "sub-" + str(sid).replace("_", "")
 
@@ -17,6 +19,7 @@ def main():
                     help="flag subjects whose nearest diagnosis visit is farther than this")
     args = ap.parse_args()
 
+    # The cohort gives one scan per subject; DXSUM gives every diagnosis visit.
     cohort = pd.read_csv(args.cohort)
     cohort["scan_date"] = pd.to_datetime(cohort["Study Date"], errors="coerce")
 
@@ -25,6 +28,7 @@ def main():
     dx["EXAMDATE"] = pd.to_datetime(dx["EXAMDATE"], errors="coerce")
     dx = dx.dropna(subset=["EXAMDATE"])
 
+    # For each scan, take the diagnosis from the visit closest in time to it.
     rows = []
     for _, c in cohort.iterrows():
         sid = c["Subject ID"]
@@ -36,6 +40,7 @@ def main():
                          "diagnosis": "UNKNOWN",
                          "flag": "no_dxsum_record" if sub_dx.empty else "no_scan_date"})
             continue
+        # Nearest visit either side of the scan wins.
         gaps = (sub_dx["EXAMDATE"] - scan).abs()
         best = sub_dx.loc[gaps.idxmin()]
         gap = int(gaps.min().days)
@@ -52,6 +57,7 @@ def main():
     print("Diagnosis at scan (nearest visit):")
     print(out["diagnosis"].value_counts(dropna=False).to_string())
 
+    # Report how stale the labels are, so a bad export is visible immediately.
     labeled = out[out["gap_days"].notna()]
     if len(labeled):
         g = labeled["gap_days"]

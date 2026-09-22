@@ -11,11 +11,12 @@ DX2Y = {"CN": 0, "MCI": 1, "AD": 2}
 COG_COLS = ["ADAS13", "RAVLT_delayed", "FAQ", "age", "education", "apoe4"]
 
 
+# Keep only the strongest |correlation| edges, at the requested density.
 def sparsify(fc, density):
     n = fc.shape[0]
     iu = np.triu_indices(n, k=1)
     w = np.abs(fc[iu])
-    thr = np.sort(w)[-max(1, int(density * len(w)))]
+    thr = np.sort(w)[-max(1, int(density * len(w)))]   # cut-off from the upper triangle
     keep = (np.abs(fc) >= thr)
     np.fill_diagonal(keep, False)
     src, dst = np.where(keep)
@@ -40,6 +41,7 @@ def main():
     cog = pd.read_csv(args.cog).set_index("participant_id")
     medians = cog[COG_COLS].median()  # cohort-wide impute for non-required columns
 
+    # One .pt graph per subject who has a connectome, a label, and real cognition.
     built, skipped, rows = 0, [], []
     for f in sorted(glob.glob(f"{args.conn}/sub-*_fc.npy")):
         sid = os.path.basename(f).replace("_fc.npy", "")
@@ -63,6 +65,7 @@ def main():
         miss = raw.isna().astype(float).to_numpy()
         vec = raw.fillna(medians).to_numpy(dtype=float)
 
+        # cog_missing tells the model which cognitive entries were imputed.
         data = Data(
             x=torch.tensor(nodes, dtype=torch.float).view(-1, 1),
             edge_index=torch.tensor(ei, dtype=torch.long),

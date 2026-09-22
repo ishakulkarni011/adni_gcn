@@ -1,0 +1,27 @@
+574 graphs | CN/MCI/AD = [349, 164, 61] | split 60/40 train/test | device=cuda
+
+=== IMAGING ===  (5 x 60/40 splits)
+  accuracy 0.577 ± 0.031 | balanced acc 0.539 ± 0.038 | macro-F1 0.474 ± 0.037
+  summed confusion over folds (rows=true CN/MCI/AD, cols=pred):
+[[511 105  84]
+ [151  73 106]
+ [ 17  23  80]]
+
+=== COGNITION ===  (5 x 60/40 splits)
+  accuracy 0.751 ± 0.015 | balanced acc 0.700 ± 0.024 | macro-F1 0.666 ± 0.019
+  summed confusion over folds (rows=true CN/MCI/AD, cols=pred):
+[[645  53   2]
+ [136 122  72]
+ [  1  22  97]]
+
+=== FUSION ===  (5 x 60/40 splits)
+  accuracy 0.755 ± 0.010 | balanced acc 0.715 ± 0.011 | macro-F1 0.671 ± 0.010
+  summed confusion over folds (rows=true CN/MCI/AD, cols=pred):
+[[648  50   2]
+ [138 116  76]
+ [  1  15 104]]
+
+model          acc  bal-acc  macro-F1
+imaging      0.577    0.539     0.474
+cognition    0.751    0.700     0.666
+fusion       0.755    0.715     0.671

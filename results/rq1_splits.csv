@@ -1,0 +1,481 @@
+model,mode,split,value
+GNN imaging,imaging,0,0.535642
+GNN imaging,imaging,1,0.492569
+GNN imaging,imaging,2,0.559199
+GNN imaging,imaging,3,0.587662
+GNN imaging,imaging,4,0.490945
+GNN imaging,imaging,5,0.522619
+GNN imaging,imaging,6,0.538059
+GNN imaging,imaging,7,0.507864
+GNN imaging,imaging,8,0.532251
+GNN imaging,imaging,9,0.498521
+GNN imaging,imaging,10,0.476876
+GNN imaging,imaging,11,0.536833
+GNN imaging,imaging,12,0.528211
+GNN imaging,imaging,13,0.563600
+GNN imaging,imaging,14,0.527994
+GNN imaging,imaging,15,0.568326
+GNN imaging,imaging,16,0.474531
+GNN imaging,imaging,17,0.536760
+GNN imaging,imaging,18,0.554509
+GNN imaging,imaging,19,0.535823
+GNN cognition,cognition,0,0.705844
+GNN cognition,cognition,1,0.749351
+GNN cognition,cognition,2,0.713023
+GNN cognition,cognition,3,0.714827
+GNN cognition,cognition,4,0.704618
+GNN cognition,cognition,5,0.720455
+GNN cognition,cognition,6,0.715115
+GNN cognition,cognition,7,0.729293
+GNN cognition,cognition,8,0.721032
+GNN cognition,cognition,9,0.704221
+GNN cognition,cognition,10,0.659704
+GNN cognition,cognition,11,0.717208
+GNN cognition,cognition,12,0.739538
+GNN cognition,cognition,13,0.728427
+GNN cognition,cognition,14,0.715115
+GNN cognition,cognition,15,0.674567
+GNN cognition,cognition,16,0.696609
+GNN cognition,cognition,17,0.720166
+GNN cognition,cognition,18,0.713564
+GNN cognition,cognition,19,0.679473
+GNN fusion,fusion,0,0.720599
+GNN fusion,fusion,1,0.698557
+GNN fusion,fusion,2,0.738997
+GNN fusion,fusion,3,0.705267
+GNN fusion,fusion,4,0.718615
+GNN fusion,fusion,5,0.727742
+GNN fusion,fusion,6,0.719769
+GNN fusion,fusion,7,0.728030
+GNN fusion,fusion,8,0.713997
+GNN fusion,fusion,9,0.721320
+GNN fusion,fusion,10,0.698449
+GNN fusion,fusion,11,0.734740
+GNN fusion,fusion,12,0.713889
+GNN fusion,fusion,13,0.728030
+GNN fusion,fusion,14,0.731926
+GNN fusion,fusion,15,0.697150
+GNN fusion,fusion,16,0.715404
+GNN fusion,fusion,17,0.713853
+GNN fusion,fusion,18,0.715115
+GNN fusion,fusion,19,0.631349
+Softmax LR imaging,imaging,0,0.550108
+Softmax LR imaging,imaging,1,0.541306
+Softmax LR imaging,imaging,2,0.591234
+Softmax LR imaging,imaging,3,0.579185
+Softmax LR imaging,imaging,4,0.501227
+Softmax LR imaging,imaging,5,0.511328
+Softmax LR imaging,imaging,6,0.438781
+Softmax LR imaging,imaging,7,0.504293
+Softmax LR imaging,imaging,8,0.530231
+Softmax LR imaging,imaging,9,0.496609
+Softmax LR imaging,imaging,10,0.568651
+Softmax LR imaging,imaging,11,0.564141
+Softmax LR imaging,imaging,12,0.503283
+Softmax LR imaging,imaging,13,0.491991
+Softmax LR imaging,imaging,14,0.488312
+Softmax LR imaging,imaging,15,0.510606
+Softmax LR imaging,imaging,16,0.499784
+Softmax LR imaging,imaging,17,0.532179
+Softmax LR imaging,imaging,18,0.517713
+Softmax LR imaging,imaging,19,0.570166
+Softmax LR cognition,cognition,0,0.721861
+Softmax LR cognition,cognition,1,0.715981
+Softmax LR cognition,cognition,2,0.748557
+Softmax LR cognition,cognition,3,0.765765
+Softmax LR cognition,cognition,4,0.769841
+Softmax LR cognition,cognition,5,0.728319
+Softmax LR cognition,cognition,6,0.744733
+Softmax LR cognition,cognition,7,0.755267
+Softmax LR cognition,cognition,8,0.715152
+Softmax LR cognition,cognition,9,0.725397
+Softmax LR cognition,cognition,10,0.728752
+Softmax LR cognition,cognition,11,0.781746
+Softmax LR cognition,cognition,12,0.774892
+Softmax LR cognition,cognition,13,0.741919
+Softmax LR cognition,cognition,14,0.756349
+Softmax LR cognition,cognition,15,0.700397
+Softmax LR cognition,cognition,16,0.656061
+Softmax LR cognition,cognition,17,0.751046
+Softmax LR cognition,cognition,18,0.717821
+Softmax LR cognition,cognition,19,0.723268
+Softmax LR fusion,fusion,0,0.718651
+Softmax LR fusion,fusion,1,0.663672
+Softmax LR fusion,fusion,2,0.716017
+Softmax LR fusion,fusion,3,0.771392
+Softmax LR fusion,fusion,4,0.636472
+Softmax LR fusion,fusion,5,0.681926
+Softmax LR fusion,fusion,6,0.613889
+Softmax LR fusion,fusion,7,0.708983
+Softmax LR fusion,fusion,8,0.651371
+Softmax LR fusion,fusion,9,0.681385
+Softmax LR fusion,fusion,10,0.725541
+Softmax LR fusion,fusion,11,0.746140
+Softmax LR fusion,fusion,12,0.739430
+Softmax LR fusion,fusion,13,0.660750
+Softmax LR fusion,fusion,14,0.704654
+Softmax LR fusion,fusion,15,0.662698
+Softmax LR fusion,fusion,16,0.621032
+Softmax LR fusion,fusion,17,0.673521
+Softmax LR fusion,fusion,18,0.695671
+Softmax LR fusion,fusion,19,0.680628
+One-vs-rest LR imaging,imaging,0,0.573232
+One-vs-rest LR imaging,imaging,1,0.514358
+One-vs-rest LR imaging,imaging,2,0.573413
+One-vs-rest LR imaging,imaging,3,0.572150
+One-vs-rest LR imaging,imaging,4,0.498557
+One-vs-rest LR imaging,imaging,5,0.540079
+One-vs-rest LR imaging,imaging,6,0.427417
+One-vs-rest LR imaging,imaging,7,0.483514
+One-vs-rest LR imaging,imaging,8,0.542136
+One-vs-rest LR imaging,imaging,9,0.500397
+One-vs-rest LR imaging,imaging,10,0.565693
+One-vs-rest LR imaging,imaging,11,0.565945
+One-vs-rest LR imaging,imaging,12,0.511544
+One-vs-rest LR imaging,imaging,13,0.501227
+One-vs-rest LR imaging,imaging,14,0.481277
+One-vs-rest LR imaging,imaging,15,0.528391
+One-vs-rest LR imaging,imaging,16,0.470166
+One-vs-rest LR imaging,imaging,17,0.484343
+One-vs-rest LR imaging,imaging,18,0.545743
+One-vs-rest LR imaging,imaging,19,0.540007
+One-vs-rest LR cognition,cognition,0,0.730844
+One-vs-rest LR cognition,cognition,1,0.696609
+One-vs-rest LR cognition,cognition,2,0.714033
+One-vs-rest LR cognition,cognition,3,0.708802
+One-vs-rest LR cognition,cognition,4,0.740657
+One-vs-rest LR cognition,cognition,5,0.731962
+One-vs-rest LR cognition,cognition,6,0.697186
+One-vs-rest LR cognition,cognition,7,0.743615
+One-vs-rest LR cognition,cognition,8,0.681205
+One-vs-rest LR cognition,cognition,9,0.730700
+One-vs-rest LR cognition,cognition,10,0.679365
+One-vs-rest LR cognition,cognition,11,0.726190
+One-vs-rest LR cognition,cognition,12,0.745996
+One-vs-rest LR cognition,cognition,13,0.724928
+One-vs-rest LR cognition,cognition,14,0.753824
+One-vs-rest LR cognition,cognition,15,0.710065
+One-vs-rest LR cognition,cognition,16,0.666017
+One-vs-rest LR cognition,cognition,17,0.709380
+One-vs-rest LR cognition,cognition,18,0.728896
+One-vs-rest LR cognition,cognition,19,0.710354
+One-vs-rest LR fusion,fusion,0,0.706169
+One-vs-rest LR fusion,fusion,1,0.648521
+One-vs-rest LR fusion,fusion,2,0.707035
+One-vs-rest LR fusion,fusion,3,0.728896
+One-vs-rest LR fusion,fusion,4,0.645022
+One-vs-rest LR fusion,fusion,5,0.675325
+One-vs-rest LR fusion,fusion,6,0.573196
+One-vs-rest LR fusion,fusion,7,0.712193
+One-vs-rest LR fusion,fusion,8,0.650505
+One-vs-rest LR fusion,fusion,9,0.658225
+One-vs-rest LR fusion,fusion,10,0.713889
+One-vs-rest LR fusion,fusion,11,0.740657
+One-vs-rest LR fusion,fusion,12,0.724964
+One-vs-rest LR fusion,fusion,13,0.628355
+One-vs-rest LR fusion,fusion,14,0.703535
+One-vs-rest LR fusion,fusion,15,0.649639
+One-vs-rest LR fusion,fusion,16,0.638997
+One-vs-rest LR fusion,fusion,17,0.660462
+One-vs-rest LR fusion,fusion,18,0.682900
+One-vs-rest LR fusion,fusion,19,0.671645
+PCA (softmax),imaging,0,0.550108
+PCA (softmax),imaging,1,0.541306
+PCA (softmax),imaging,2,0.591234
+PCA (softmax),imaging,3,0.579185
+PCA (softmax),imaging,4,0.501227
+PCA (softmax),imaging,5,0.511328
+PCA (softmax),imaging,6,0.438781
+PCA (softmax),imaging,7,0.504293
+PCA (softmax),imaging,8,0.530231
+PCA (softmax),imaging,9,0.496609
+PCA (softmax),imaging,10,0.568651
+PCA (softmax),imaging,11,0.564141
+PCA (softmax),imaging,12,0.503283
+PCA (softmax),imaging,13,0.491991
+PCA (softmax),imaging,14,0.488312
+PCA (softmax),imaging,15,0.510606
+PCA (softmax),imaging,16,0.499784
+PCA (softmax),imaging,17,0.532179
+PCA (softmax),imaging,18,0.517713
+PCA (softmax),imaging,19,0.570166
+PCA (one-vs-rest),imaging,0,0.573232
+PCA (one-vs-rest),imaging,1,0.514358
+PCA (one-vs-rest),imaging,2,0.573413
+PCA (one-vs-rest),imaging,3,0.572150
+PCA (one-vs-rest),imaging,4,0.498557
+PCA (one-vs-rest),imaging,5,0.540079
+PCA (one-vs-rest),imaging,6,0.427417
+PCA (one-vs-rest),imaging,7,0.483514
+PCA (one-vs-rest),imaging,8,0.542136
+PCA (one-vs-rest),imaging,9,0.500397
+PCA (one-vs-rest),imaging,10,0.565693
+PCA (one-vs-rest),imaging,11,0.565945
+PCA (one-vs-rest),imaging,12,0.511544
+PCA (one-vs-rest),imaging,13,0.501227
+PCA (one-vs-rest),imaging,14,0.481277
+PCA (one-vs-rest),imaging,15,0.528391
+PCA (one-vs-rest),imaging,16,0.470166
+PCA (one-vs-rest),imaging,17,0.484343
+PCA (one-vs-rest),imaging,18,0.545743
+PCA (one-vs-rest),imaging,19,0.540007
+CCA (softmax),imaging,0,0.565548
+CCA (softmax),imaging,1,0.520166
+CCA (softmax),imaging,2,0.631638
+CCA (softmax),imaging,3,0.616631
+CCA (softmax),imaging,4,0.567136
+CCA (softmax),imaging,5,0.595202
+CCA (softmax),imaging,6,0.572330
+CCA (softmax),imaging,7,0.561652
+CCA (softmax),imaging,8,0.602453
+CCA (softmax),imaging,9,0.538420
+CCA (softmax),imaging,10,0.558442
+CCA (softmax),imaging,11,0.519841
+CCA (softmax),imaging,12,0.576804
+CCA (softmax),imaging,13,0.605303
+CCA (softmax),imaging,14,0.544228
+CCA (softmax),imaging,15,0.558586
+CCA (softmax),imaging,16,0.508514
+CCA (softmax),imaging,17,0.560101
+CCA (softmax),imaging,18,0.497403
+CCA (softmax),imaging,19,0.475902
+CCA (one-vs-rest),imaging,0,0.550361
+CCA (one-vs-rest),imaging,1,0.537951
+CCA (one-vs-rest),imaging,2,0.648990
+CCA (one-vs-rest),imaging,3,0.620238
+CCA (one-vs-rest),imaging,4,0.582251
+CCA (one-vs-rest),imaging,5,0.600216
+CCA (one-vs-rest),imaging,6,0.555447
+CCA (one-vs-rest),imaging,7,0.530772
+CCA (one-vs-rest),imaging,8,0.587843
+CCA (one-vs-rest),imaging,9,0.540765
+CCA (one-vs-rest),imaging,10,0.552237
+CCA (one-vs-rest),imaging,11,0.527525
+CCA (one-vs-rest),imaging,12,0.574675
+CCA (one-vs-rest),imaging,13,0.620996
+CCA (one-vs-rest),imaging,14,0.576876
+CCA (one-vs-rest),imaging,15,0.566955
+CCA (one-vs-rest),imaging,16,0.532864
+CCA (one-vs-rest),imaging,17,0.558947
+CCA (one-vs-rest),imaging,18,0.540981
+CCA (one-vs-rest),imaging,19,0.449784
+Network-summary (softmax),imaging,0,0.480700
+Network-summary (softmax),imaging,1,0.495022
+Network-summary (softmax),imaging,2,0.474711
+Network-summary (softmax),imaging,3,0.423052
+Network-summary (softmax),imaging,4,0.465043
+Network-summary (softmax),imaging,5,0.440079
+Network-summary (softmax),imaging,6,0.517352
+Network-summary (softmax),imaging,7,0.447619
+Network-summary (softmax),imaging,8,0.494048
+Network-summary (softmax),imaging,9,0.469805
+Network-summary (softmax),imaging,10,0.466342
+Network-summary (softmax),imaging,11,0.547511
+Network-summary (softmax),imaging,12,0.449459
+Network-summary (softmax),imaging,13,0.426623
+Network-summary (softmax),imaging,14,0.463059
+Network-summary (softmax),imaging,15,0.465729
+Network-summary (softmax),imaging,16,0.405556
+Network-summary (softmax),imaging,17,0.411436
+Network-summary (softmax),imaging,18,0.478463
+Network-summary (softmax),imaging,19,0.514250
+Network-summary (one-vs-rest),imaging,0,0.494986
+Network-summary (one-vs-rest),imaging,1,0.511291
+Network-summary (one-vs-rest),imaging,2,0.495455
+Network-summary (one-vs-rest),imaging,3,0.449820
+Network-summary (one-vs-rest),imaging,4,0.447619
+Network-summary (one-vs-rest),imaging,5,0.481025
+Network-summary (one-vs-rest),imaging,6,0.512013
+Network-summary (one-vs-rest),imaging,7,0.469336
+Network-summary (one-vs-rest),imaging,8,0.508045
+Network-summary (one-vs-rest),imaging,9,0.498557
+Network-summary (one-vs-rest),imaging,10,0.475866
+Network-summary (one-vs-rest),imaging,11,0.559416
+Network-summary (one-vs-rest),imaging,12,0.480592
+Network-summary (one-vs-rest),imaging,13,0.457179
+Network-summary (one-vs-rest),imaging,14,0.462482
+Network-summary (one-vs-rest),imaging,15,0.475253
+Network-summary (one-vs-rest),imaging,16,0.397258
+Network-summary (one-vs-rest),imaging,17,0.402417
+Network-summary (one-vs-rest),imaging,18,0.485029
+Network-summary (one-vs-rest),imaging,19,0.509199
+subcortical imaging,imaging,0,0.470310
+subcortical imaging,imaging,1,0.489430
+subcortical imaging,imaging,2,0.479834
+subcortical imaging,imaging,3,0.490043
+subcortical imaging,imaging,4,0.453535
+subcortical imaging,imaging,5,0.461869
+subcortical imaging,imaging,6,0.416378
+subcortical imaging,imaging,7,0.494517
+subcortical imaging,imaging,8,0.463059
+subcortical imaging,imaging,9,0.428535
+subcortical imaging,imaging,10,0.466053
+subcortical imaging,imaging,11,0.472547
+subcortical imaging,imaging,12,0.487374
+subcortical imaging,imaging,13,0.501190
+subcortical imaging,imaging,14,0.528716
+subcortical imaging,imaging,15,0.515873
+subcortical imaging,imaging,16,0.445707
+subcortical imaging,imaging,17,0.475325
+subcortical imaging,imaging,18,0.474351
+subcortical imaging,imaging,19,0.524964
+subcortical cognition,cognition,0,0.705844
+subcortical cognition,cognition,1,0.749351
+subcortical cognition,cognition,2,0.713023
+subcortical cognition,cognition,3,0.714827
+subcortical cognition,cognition,4,0.704618
+subcortical cognition,cognition,5,0.720455
+subcortical cognition,cognition,6,0.715115
+subcortical cognition,cognition,7,0.729293
+subcortical cognition,cognition,8,0.721032
+subcortical cognition,cognition,9,0.704221
+subcortical cognition,cognition,10,0.659704
+subcortical cognition,cognition,11,0.717208
+subcortical cognition,cognition,12,0.739538
+subcortical cognition,cognition,13,0.728427
+subcortical cognition,cognition,14,0.715115
+subcortical cognition,cognition,15,0.674567
+subcortical cognition,cognition,16,0.696609
+subcortical cognition,cognition,17,0.720166
+subcortical cognition,cognition,18,0.713564
+subcortical cognition,cognition,19,0.679473
+subcortical fusion,fusion,0,0.759596
+subcortical fusion,fusion,1,0.703608
+subcortical fusion,fusion,2,0.732973
+subcortical fusion,fusion,3,0.706385
+subcortical fusion,fusion,4,0.717641
+subcortical fusion,fusion,5,0.707684
+subcortical fusion,fusion,6,0.733081
+subcortical fusion,fusion,7,0.722980
+subcortical fusion,fusion,8,0.711616
+subcortical fusion,fusion,9,0.713600
+subcortical fusion,fusion,10,0.694517
+subcortical fusion,fusion,11,0.722258
+subcortical fusion,fusion,12,0.708550
+subcortical fusion,fusion,13,0.736039
+subcortical fusion,fusion,14,0.721825
+subcortical fusion,fusion,15,0.682973
+subcortical fusion,fusion,16,0.720166
+subcortical fusion,fusion,17,0.718903
+subcortical fusion,fusion,18,0.712446
+subcortical fusion,fusion,19,0.645238
+metrics imaging,imaging,0,0.531710
+metrics imaging,imaging,1,0.445527
+metrics imaging,imaging,2,0.562085
+metrics imaging,imaging,3,0.571284
+metrics imaging,imaging,4,0.518001
+metrics imaging,imaging,5,0.530952
+metrics imaging,imaging,6,0.508514
+metrics imaging,imaging,7,0.481133
+metrics imaging,imaging,8,0.542929
+metrics imaging,imaging,9,0.494264
+metrics imaging,imaging,10,0.486436
+metrics imaging,imaging,11,0.537302
+metrics imaging,imaging,12,0.503860
+metrics imaging,imaging,13,0.461544
+metrics imaging,imaging,14,0.472619
+metrics imaging,imaging,15,0.545707
+metrics imaging,imaging,16,0.508911
+metrics imaging,imaging,17,0.508658
+metrics imaging,imaging,18,0.529509
+metrics imaging,imaging,19,0.506097
+metrics cognition,cognition,0,0.686616
+metrics cognition,cognition,1,0.721573
+metrics cognition,cognition,2,0.715981
+metrics cognition,cognition,3,0.683658
+metrics cognition,cognition,4,0.713997
+metrics cognition,cognition,5,0.688456
+metrics cognition,cognition,6,0.694625
+metrics cognition,cognition,7,0.734632
+metrics cognition,cognition,8,0.720310
+metrics cognition,cognition,9,0.715007
+metrics cognition,cognition,10,0.688348
+metrics cognition,cognition,11,0.699242
+metrics cognition,cognition,12,0.749062
+metrics cognition,cognition,13,0.727309
+metrics cognition,cognition,14,0.738240
+metrics cognition,cognition,15,0.713276
+metrics cognition,cognition,16,0.702489
+metrics cognition,cognition,17,0.699531
+metrics cognition,cognition,18,0.729834
+metrics cognition,cognition,19,0.697439
+metrics fusion,fusion,0,0.716811
+metrics fusion,fusion,1,0.691450
+metrics fusion,fusion,2,0.732684
+metrics fusion,fusion,3,0.713276
+metrics fusion,fusion,4,0.705303
+metrics fusion,fusion,5,0.750758
+metrics fusion,fusion,6,0.720166
+metrics fusion,fusion,7,0.737987
+metrics fusion,fusion,8,0.672908
+metrics fusion,fusion,9,0.719228
+metrics fusion,fusion,10,0.705303
+metrics fusion,fusion,11,0.721465
+metrics fusion,fusion,12,0.739394
+metrics fusion,fusion,13,0.721284
+metrics fusion,fusion,14,0.710786
+metrics fusion,fusion,15,0.677417
+metrics fusion,fusion,16,0.717785
+metrics fusion,fusion,17,0.748232
+metrics fusion,fusion,18,0.706999
+metrics fusion,fusion,19,0.720022
+sparse imaging,imaging,0,0.540693
+sparse imaging,imaging,1,0.477417
+sparse imaging,imaging,2,0.556818
+sparse imaging,imaging,3,0.591739
+sparse imaging,imaging,4,0.524747
+sparse imaging,imaging,5,0.523593
+sparse imaging,imaging,6,0.539033
+sparse imaging,imaging,7,0.509271
+sparse imaging,imaging,8,0.513023
+sparse imaging,imaging,9,0.502165
+sparse imaging,imaging,10,0.476299
+sparse imaging,imaging,11,0.555483
+sparse imaging,imaging,12,0.523449
+sparse imaging,imaging,13,0.559416
+sparse imaging,imaging,14,0.535714
+sparse imaging,imaging,15,0.573665
+sparse imaging,imaging,16,0.482251
+sparse imaging,imaging,17,0.521898
+sparse imaging,imaging,18,0.583550
+sparse imaging,imaging,19,0.550974
+sparse cognition,cognition,0,0.705844
+sparse cognition,cognition,1,0.749351
+sparse cognition,cognition,2,0.713023
+sparse cognition,cognition,3,0.714827
+sparse cognition,cognition,4,0.704618
+sparse cognition,cognition,5,0.720455
+sparse cognition,cognition,6,0.715115
+sparse cognition,cognition,7,0.729293
+sparse cognition,cognition,8,0.721032
+sparse cognition,cognition,9,0.704221
+sparse cognition,cognition,10,0.659704
+sparse cognition,cognition,11,0.717208
+sparse cognition,cognition,12,0.739538
+sparse cognition,cognition,13,0.728427
+sparse cognition,cognition,14,0.715115
+sparse cognition,cognition,15,0.674567
+sparse cognition,cognition,16,0.696609
+sparse cognition,cognition,17,0.720166
+sparse cognition,cognition,18,0.713564
+sparse cognition,cognition,19,0.679473
+sparse fusion,fusion,0,0.714141
+sparse fusion,fusion,1,0.719877
+sparse fusion,fusion,2,0.748124
+sparse fusion,fusion,3,0.700216
+sparse fusion,fusion,4,0.711183
+sparse fusion,fusion,5,0.727742
+sparse fusion,fusion,6,0.724531
+sparse fusion,fusion,7,0.730123
+sparse fusion,fusion,8,0.723810
+sparse fusion,fusion,9,0.713600
+sparse fusion,fusion,10,0.690729
+sparse fusion,fusion,11,0.739791
+sparse fusion,fusion,12,0.716270
+sparse fusion,fusion,13,0.720599
+sparse fusion,fusion,14,0.731926
+sparse fusion,fusion,15,0.697150
+sparse fusion,fusion,16,0.710354
+sparse fusion,fusion,17,0.731530
+sparse fusion,fusion,18,0.717496
+sparse fusion,fusion,19,0.631349

@@ -1,21 +1,7 @@
-"""RQ1 imaging-only models: what is the brain graph actually worth?
-
-Four models, all imaging-only, all scored on the same cohort and the same folds, so the
-difference between them is the model and nothing else:
-
-  softmax  multinomial logistic regression on PCA-reduced imaging features
-  ovr      one-vs-rest logistic regression (three binary classifiers)
-  cca      CCA extracts imaging features that co-vary with cognition, then logistic
-           regression. Cognition guides feature extraction on the TRAIN fold only --
-           at test time the model sees imaging alone, so this stays an imaging-only score.
-  gnn      the multimodal GCN restricted to its imaging branch (train_gnn.py --mode
-           imaging). This is the row that says whether the graph structure beats the
-           classical models, or whether the imaging signal itself is the ceiling.
-
-The classical three read the flattened connectomes (--conn); the GNN reads the graph
-dataset (--graphs). Both cohorts are checked to be identical before anything is scored.
-The cognition and fusion numbers are not here -- those come from train_gnn.py --mode all.
-"""
+# RQ1 imaging-only models: is the brain graph worth its complexity?
+# Four models on one cohort and one set of folds -- softmax LR, one-vs-rest LR,
+# cognition-guided CCA, and the GNN's imaging branch -- so only the model differs.
+# Cognition and fusion numbers come from train_gnn.py --mode all, not from here.
 import argparse
 
 import numpy as np
@@ -43,16 +29,20 @@ def _logreg():
     return LogisticRegression(max_iter=3000, class_weight="balanced")
 
 
+# Multinomial logistic regression on PCA-reduced imaging features.
 def predict_softmax(ctx, tr, te, ncomp):
     ztr, zte = standardize_pca(ctx["X"], tr, te, ncomp)
     return _logreg().fit(ztr, ctx["y"][tr]).predict(zte)
 
 
+# Three binary classifiers instead of one multinomial fit.
 def predict_ovr(ctx, tr, te, ncomp):
     ztr, zte = standardize_pca(ctx["X"], tr, te, ncomp)
     return OneVsRestClassifier(_logreg()).fit(ztr, ctx["y"][tr]).predict(zte)
 
 
+# Cognition guides feature extraction on the TRAIN fold only, so the test-time
+# model still sees imaging alone and the score stays imaging-only.
 def predict_cca(ctx, tr, te, ncomp):
     C, y = ctx["C"], ctx["y"]
     # wider PCA first (50 components), then CCA narrows to the cognition-aligned axes
@@ -63,6 +53,7 @@ def predict_cca(ctx, tr, te, ncomp):
     return _logreg().fit(ztr, y[tr]).predict(zte)
 
 
+# The multimodal GCN restricted to its imaging branch.
 def predict_gnn(ctx, tr, te, ncomp):
     from train_gnn import train_fold  # local import so the classical models skip torch
 
@@ -76,6 +67,7 @@ MODELS = {"softmax": predict_softmax, "ovr": predict_ovr,
           "cca": predict_cca, "gnn": predict_gnn}
 
 
+# Cross-validate one model and print its balanced accuracy.
 def run_model(name, ctx, args):
     if name == "gnn":
         import torch
@@ -91,8 +83,8 @@ def run_model(name, ctx, args):
 
 
 def main():
-    ap = argparse.ArgumentParser(description=__doc__,
-                                 formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap = argparse.ArgumentParser(
+        description="RQ1 imaging-only models: GNN vs the classical baselines.")
     add_data_args(ap)
     add_cv_args(ap)
     add_gnn_args(ap)
@@ -106,6 +98,7 @@ def main():
                     help=f"PCA components; per-model defaults {DEFAULT_NCOMP}")
     args = ap.parse_args()
 
+    # The GNN reads the graph dataset, the classical three read flat connectomes.
     names = {"all": list(MODELS), "classical": CLASSICAL}.get(args.model, [args.model])
     if "gnn" in names and not args.graphs:
         raise SystemExit(

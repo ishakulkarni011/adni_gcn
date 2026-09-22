@@ -8,6 +8,7 @@ import os
 import struct
 
 
+# Read the NIfTI-1 header directly, so QC does not need nibabel installed.
 def nifti_dims(path):
     try:
         with gzip.open(path, "rb") as fh:
@@ -20,6 +21,7 @@ def nifti_dims(path):
         return None
 
 
+# The BIDS JSON sitting beside a .nii.gz; missing or broken is treated as empty.
 def sidecar(path):
     j = path.replace(".nii.gz", ".json")
     try:
@@ -28,6 +30,7 @@ def sidecar(path):
         return {}
 
 
+# Summarise one subject: BOLD/T1 matrix sizes, volume count, TR, task, file size.
 def one(sub_dir):
     sub = os.path.basename(sub_dir)
     bold = glob.glob(f"{sub_dir}/func/*task-rest_bold.nii.gz")
@@ -56,6 +59,7 @@ def main():
     ap.add_argument("--csv", default=None, help="write the per-subject table here")
     args = ap.parse_args()
 
+    # One row per subject directory in the BIDS tree.
     subs = sorted(glob.glob(f"{args.bids}/sub-*"))
     subs = [s for s in subs if os.path.isdir(s)]
     rows = [one(s) for s in subs]
@@ -69,6 +73,7 @@ def main():
             print(f"   {r['subject']}  bold={bool(r['bold'])} t1={bool(r['t1'])}")
         print()
 
+    # Value distributions make an odd-one-out protocol obvious at a glance.
     def dist(key, label):
         c = collections.Counter(r[key] for r in rows if r[key] is not None)
         print(f"{label}:")
@@ -108,6 +113,7 @@ def main():
                   f"TR={r['tr']}  {r['bold']}")
         print("   (1 vol = time axis never assembled; anything else = truncated run)")
 
+    # Everything here should be resting state; anything else is a conversion bug.
     tasks = {r["task"] for r in rows if r["task"]}
     if tasks != {"rest"}:
         print(f"\n!! unexpected TaskName values: {tasks}")

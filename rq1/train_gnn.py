@@ -1,11 +1,6 @@
-"""RQ1 diagnosis: multimodal GCN classifying each subject as CN / MCI / AD.
-
-Each subject is one 114-region brain graph -- nodes carry grey-matter features from T1,
-edges carry functional connectivity from resting-state fMRI -- late-fused with a small
-MLP over the cognitive scores. Run with --mode all to get the three-way comparison
-(imaging / cognition / fusion) that the write-up reports; the classical imaging-only
-baselines live in train_baselines.py and share this script's cohort and folds.
-"""
+# RQ1 diagnosis: multimodal GCN classifying each subject as CN / MCI / AD.
+# One 114-region brain graph per subject (T1 grey matter on nodes, fMRI correlations
+# on edges), late-fused with a small MLP over the cognitive scores.
 import argparse
 
 import numpy as np
@@ -20,6 +15,8 @@ from common import CLASSES, SEED, add_cv_args, add_gnn_args, load_graphs
 DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
 
+# Two GCN layers over the brain graph, late-fused with a cognitive MLP.
+# `mode` selects which branches feed the classifier.
 class MultimodalGNN(nn.Module):
     def __init__(self, node_dim=1, cog_dim=12, hidden=64, n_classes=len(CLASSES), mode="fusion", dropout=0.5):
         super().__init__()
@@ -28,12 +25,12 @@ class MultimodalGNN(nn.Module):
         self.conv2 = GCNConv(hidden, hidden)
         self.cog_mlp = nn.Sequential(nn.Linear(cog_dim, 32), nn.ReLU(),
                                      nn.Dropout(dropout), nn.Linear(32, hidden))
-        in_dim = 2 * hidden if mode == "fusion" else hidden
+        in_dim = 2 * hidden if mode == "fusion" else hidden   # fusion concatenates both branches
         self.cls = nn.Sequential(nn.Linear(in_dim, hidden), nn.ReLU(),
                                  nn.Dropout(dropout), nn.Linear(hidden, n_classes))
 
     def forward(self, data):
-        parts = []
+        parts = []   # one embedding per active branch
         if self.mode in ("imaging", "fusion"):
             ew = data.edge_attr.abs().view(-1)  # |correlation| as edge weight
             h = F.relu(self.conv1(data.x, data.edge_index, ew))
@@ -46,6 +43,7 @@ class MultimodalGNN(nn.Module):
         return self.cls(z)
 
 
+# Standardise node features and cognition using TRAIN-fold statistics only.
 def normalize(graphs, train_idx):
     xs = torch.cat([graphs[i].x for i in train_idx], dim=0)
     x_mu, x_sd = xs.mean(0), xs.std(0) + 1e-6
@@ -60,13 +58,9 @@ def normalize(graphs, train_idx):
     return out
 
 
+# Train on the `tr` subjects, predict the `te` ones, and return (true, pred) for that
+# fold. Shared with train_baselines.py so both scripts score the GNN identically.
 def train_fold(graphs, y, tr, te, mode, args):
-    """Train on the ``tr`` subjects and predict the ``te`` subjects for one fold.
-
-    Returns ``(true, pred)`` for the held-out fold. Standardization happens inside the
-    fold (see ``normalize``), so no test subject influences the scaling. Shared with
-    train_baselines.py, which scores the imaging-only GNN against the classical models.
-    """
     g = normalize(graphs, tr)
     tr_loader = DataLoader([g[i] for i in tr], batch_size=args.batch, shuffle=True)
     te_loader = DataLoader([g[i] for i in te], batch_size=args.batch)
@@ -88,6 +82,7 @@ def train_fold(graphs, y, tr, te, mode, args):
             loss.backward()
             opt.step()
 
+    # The test loader preserves `te` order, so predictions line up with y[te].
     model.eval()
     fold_true, fold_pred = [], []
     with torch.no_grad():
@@ -98,6 +93,7 @@ def train_fold(graphs, y, tr, te, mode, args):
     return fold_true, fold_pred
 
 
+# Score one modality configuration over every fold and print its summary row.
 def run_mode(graphs, y, mode, args):
     from sklearn.model_selection import StratifiedShuffleSplit
     from sklearn.metrics import (accuracy_score, balanced_accuracy_score,
@@ -125,8 +121,8 @@ def run_mode(graphs, y, mode, args):
 
 
 def main():
-    ap = argparse.ArgumentParser(description=__doc__,
-                                 formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap = argparse.ArgumentParser(
+        description="RQ1 diagnosis: multimodal GCN over brain graphs (CN / MCI / AD).")
     ap.add_argument("--graphs", required=True,
                     help="graph dataset directory from graph/build_dataset.py")
     ap.add_argument("--mode", default="all", choices=["imaging", "cognition", "fusion", "all"])
@@ -134,7 +130,7 @@ def main():
     add_gnn_args(ap)
     args = ap.parse_args()
 
-    torch.manual_seed(SEED); np.random.seed(SEED)
+    torch.manual_seed(SEED); np.random.seed(SEED)   # same folds and init on every run
     graphs, y, _ = load_graphs(args.graphs)
     print(f"{len(graphs)} graphs | CN/MCI/AD = {np.bincount(y).tolist()} | "
           f"split {100*(1-args.test_size):.0f}/{100*args.test_size:.0f} train/test | device={DEVICE}")

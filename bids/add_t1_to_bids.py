@@ -14,16 +14,19 @@ T1_REJECT = ("sense", "repeat", "_repe", "_sens", "_nd", "grappa")
 DATE_RE = re.compile(r"(\d{4}-\d{2}-\d{2})")
 
 
+# ADNI subject ID -> BIDS participant label.
 def participant_label(subject_id: str) -> str:
     return subject_id.replace("_", "")
 
 
+# Locate an image folder anywhere under the subject's ADNI tree.
 def find_image_dir(root: str, subject_id: str, image_id: str):
     hits = [d for d in glob.glob(f"{root}/{subject_id}/**/{image_id}", recursive=True)
             if os.path.isdir(d)]
     return hits[0] if hits else None
 
 
+# The IDA export uses two different date formats depending on the download.
 def parse_fmri_date(s: str):
     for fmt in ("%m/%d/%Y", "%m/%d/%y"):
         try:
@@ -33,6 +36,7 @@ def parse_fmri_date(s: str):
     return None
 
 
+# Rank a T1 folder by its acquisition type; None means unusable.
 def t1_folder_priority(path: str):
     low = path.lower()
     if any(bad in low for bad in T1_REJECT):
@@ -43,6 +47,7 @@ def t1_folder_priority(path: str):
     return None
 
 
+# Choose the usable T1 acquired closest in time to the subject's fMRI session.
 def pick_matched_t1(t1_root: str, subject_id: str, fmri_date):
     candidates = []
     for img_dir in glob.glob(f"{t1_root}/{subject_id}/**/I*", recursive=True):
@@ -95,6 +100,7 @@ def main():
         print(f"{sid} -> sub-{part}")
         print(f"   fMRI {fmri_date.date()} | T1 {t1_date.date()} ({t1_desc}, {gap}d gap)")
 
+        # Convert the matched pair, then verify both modalities actually landed.
         cmd = ["dcm2bids", "-d", func_dir, t1_dir, "-p", part,
                "-c", args.config, "-o", args.bids_out,
                "--auto_extract_entities", "--clobber"]

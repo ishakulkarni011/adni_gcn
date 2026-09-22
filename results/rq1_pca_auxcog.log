@@ -1,0 +1,5 @@
+574 subjects | imaging features 6555 -> PCA 20 | CN/MCI/AD = [349, 164, 61]
+=== PCA-reduced imaging, cognition as auxiliary target (imaging-only at test) ===
+  plain PCA imaging: imaging balanced acc 0.504 ± 0.052   [test = imaging only]
+  PCA imaging + aux cognition (aux=0.5): imaging balanced acc 0.532 ± 0.041   [test = imaging only]
+  PCA imaging + aux cognition (aux=1.0): imaging balanced acc 0.531 ± 0.027   [test = imaging only]

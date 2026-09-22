@@ -4,6 +4,7 @@ import numpy as np
 import pandas as pd
 
 
+# Value from the visit closest in time to the scan, plus that gap in days.
 def nearest(df, ptid, scan, valcol, datecol="VISDATE"):
     if pd.isna(scan):
         return np.nan, np.nan
@@ -15,6 +16,7 @@ def nearest(df, ptid, scan, valcol, datecol="VISDATE"):
     return s.loc[i, valcol], int(gaps.loc[i].days)
 
 
+# APOE genotype is a string like "3/4"; the risk feature is the count of e4 alleles.
 def apoe4_count(g):
     return np.nan if pd.isna(g) else str(g).count("4")
 
@@ -35,15 +37,18 @@ def main():
             df["VISDATE"] = pd.to_datetime(df["VISDATE"], errors="coerce")
         return df
 
+    # Each battery lives in its own ADNI export.
     adas, neuro, faq = load("ADAS"), load("NEUROBAT"), load("FAQ")
     mmse, cdr = load("MMSE"), load("CDR")
     ptd = pd.read_csv(f"{args.cog_dir}/PTDEMOG.csv", low_memory=False)
     apo = pd.read_csv(f"{args.cog_dir}/APOERES.csv", low_memory=False)
 
+    # Demographics are time-invariant, so take the first non-null per subject.
     educ = ptd.dropna(subset=["PTEDUCAT"]).groupby("PTID")["PTEDUCAT"].first()
     dobyy = ptd.dropna(subset=["PTDOBYY"]).groupby("PTID")["PTDOBYY"].first()
     apoe_g = apo.dropna(subset=["GENOTYPE"]).groupby("PTID")["GENOTYPE"].first()
 
+    # One feature row per subject, all scores pulled to the scan date.
     rows = []
     for _, c in cohort.iterrows():
         sid, scan = c["Subject ID"], c["scan"]
@@ -67,6 +72,7 @@ def main():
     out.to_csv(args.out, index=False)
 
     print(f"Wrote {len(out)} subjects -> {args.out}\n")
+    # Coverage matters: build_dataset.py drops subjects with no real ADAS13.
     print("coverage (non-missing):")
     for col in ["ADAS13", "RAVLT_delayed", "FAQ", "age", "education", "apoe4",
                 "MMSE", "CDRSB", "LM_delayed"]:
